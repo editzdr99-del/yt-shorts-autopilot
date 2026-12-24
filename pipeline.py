@@ -73,7 +73,7 @@ def fetch_images(scenes):
     paths = []
     for i, prompt in enumerate(scenes):
         encoded = urllib.parse.quote(prompt)
-        url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&nologo=true&seed={i+42}"
+        url = f"https://gen.pollinations.ai/image/{encoded}?width=720&height=1280&nologo=true&seed={i+42}"
         headers = {"User-Agent": "Mozilla/5.0"}
         api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
         if api_key:
