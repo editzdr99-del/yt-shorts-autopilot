@@ -22,9 +22,6 @@ on:
         description: "true to attempt CTA/reply bot, false to skip"
         required: false
         default: "true"
-  # PAUSED: uncomment schedule only when you want automated runs
-  # schedule:
-  #   - cron: "0 6,14 * * *"
 permissions:
   contents: write
 concurrency:
