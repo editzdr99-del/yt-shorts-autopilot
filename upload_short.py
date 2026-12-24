@@ -1,3 +1,4 @@
+from googleapiclient.errors import ResumableUploadError
 import json
 import os
 import sys
@@ -173,7 +174,14 @@ def _upload_slot(youtube, video_path: Path, ep: int, series: str, champ: str, po
     req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     resp = None
     while resp is None:
-        _, resp = req.next_chunk()
+        try:
+            _, resp = req.next_chunk()
+        except ResumableUploadError as e:
+            msg = str(e)
+            if "uploadLimitExceeded" in msg:
+                print(f"[warn] YouTube uploadLimitExceeded for {series} ({video_path}); skipping remaining upload")
+                return ""
+            raise
     vid = resp.get("id", "")
     print(f"Uploaded Video ID: {vid} Series: {series} Privacy: {privacy_status}")
     return vid
