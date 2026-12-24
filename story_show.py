@@ -88,6 +88,29 @@ def synth_line(text: str, out_wav: Path, idx: int) -> bool:
         except Exception:
             pass
     return False
+
+def fetch_fallback_panel(prompt: str, out_img: Path, seed: int) -> bool:
+hf_token = os.environ.get("HF_TOKEN", "").strip() or os.environ.get("HUGGINGFACE_API_KEY", "").strip()
+if not hf_token:
+    return False
+url = "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0"
+payload = json.dumps({"inputs": f"{prompt}, vertical 9:16, no text", "options": {"wait_for_model": True}}).encode("utf-8")
+req = urllib.request.Request(
+    url,
+    data=payload,
+    headers={"Authorization": f"Bearer {hf_token}", "Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=35) as r:
+        data = r.read()
+    if len(data) > 2048 and (data[:2] == b"\xff\xd8" or data[:8] == b"\x89PNG\r\n\x1a\n"):
+        out_img.write_bytes(data)
+        return True
+except Exception as e:
+    print(f"[warn] hf fallback panel failed: {e}")
+return False
+
 def _esc(s: str) -> str:
     return s.replace("\\","\\\\").replace(":","\\:").replace("'","\\'")
 
@@ -99,7 +122,7 @@ def render_story_show(out_mp4: Path, episode: int = 1, champion: str = "Pip Bloc
     clips, vf_parts, panels_ok = [], [], 0
     for i, item in enumerate(lines):
         img = work / f"p_{i}.jpg"
-        ok = fetch_panel(str(item.get("visual") or f"3d block scene {champion} {power}"), img, episode*97+i)
+        ok = fetch_panel(str(item.get("visual") or f"3d block scene {champion} {power}"), img, episode*97+i) or fetch_fallback_panel(str(item.get("visual") or f"3d block scene {champion} {power}"), img, episode*97+i)
         panels_ok += int(ok)
         clip = work / f"c_{i}.mp4"
         n = max(1, int(round(seg*30)))
