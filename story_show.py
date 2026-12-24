@@ -25,19 +25,45 @@ def generate_script(episode: int, champion: str, power: str) -> dict:
         return fallback
 
 def fetch_panel(prompt: str, out_img: Path, seed: int) -> bool:
+    cache_dir = Path("build/pollinations_cache")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached = cache_dir / f"panel_{seed}.jpg"
+
     key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
-    if not key:
-        return False
-    url = f"https://gen.pollinations.ai/image/{urllib.parse.quote(prompt[:200], safe='')}?width=768&height=1344&seed={seed}&nologo=true"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
-    try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            data = r.read()
-        if len(data) > 2048:
-            out_img.write_bytes(data)
-            return True
-    except Exception as e:
-        print(f"[warn] pollinations fallback: {e}")
+    encoded = urllib.parse.quote(prompt[:220], safe="")
+    candidates = [
+        (
+            f"https://gen.pollinations.ai/image/{encoded}?width=768&height=1344&seed={seed}&nologo=true",
+            {"Authorization": f"Bearer {key}", "User-Agent": "yt-shorts-autopilot/1.0"},
+        ) if key else None,
+        (
+            f"https://image.pollinations.ai/prompt/{encoded}?width=768&height=1344&seed={seed}&nologo=true",
+            {"User-Agent": "yt-shorts-autopilot/1.0"},
+        ),
+    ]
+
+    for item in candidates:
+        if not item:
+            continue
+        url, headers = item
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    ctype = (r.headers.get("Content-Type") or "").lower()
+                    data = r.read()
+                if ("image" in ctype or data[:2] == b"\xff\xd8" or data[:8] == b"\x89PNG\r\n\x1a\n") and len(data) > 2048:
+                    out_img.write_bytes(data)
+                    cached.write_bytes(data)
+                    return True
+                print(f"[warn] pollinations non-image response ({ctype}, {len(data)}B) on {url.split('?')[0]}")
+            except Exception as e:
+                print(f"[warn] pollinations attempt {attempt+1} failed ({url.split('?')[0]}): {e}")
+
+    if cached.exists() and cached.stat().st_size > 2048:
+        out_img.write_bytes(cached.read_bytes())
+        print(f"[info] pollinations using cached panel {cached}")
+        return True
     return False
 
 def synth_line(text: str, out_wav: Path, idx: int) -> bool:
@@ -76,7 +102,7 @@ def render_story_show(out_mp4: Path, episode: int = 1, champion: str = "Pip Bloc
             vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.0016,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p"
             args = ["-loop","1","-i",str(img),"-vf",vf,"-t",f"{seg:.2f}"]
         else:
-            args = ["-f","lavfi","-i",f"color=c=0x111827:s=1080x1920:r=30:d={seg:.2f}","-vf","format=yuv420p"]
+            fallback_img = work / f"fb_{i}.png"; subprocess.run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x0f172a:s=1080x1920:d=1","-vf","drawgrid=width=120:height=120:thickness=2:color=0x1e293b@0.7,geq=r='clip(r(X,Y)+40*sin(Y/300),0,255)':g='clip(g(X,Y)+20,0,255)':b='clip(b(X,Y)+55*cos(X/350),0,255)'","-frames:v","1",str(fallback_img)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); vf = f"zoompan=z='min(zoom+0.0016,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p"; args = ["-loop","1","-i",str(fallback_img),"-vf",vf,"-t",f"{seg:.2f}"]
         subprocess.run(["ffmpeg","-y",*args,"-c:v","libx264","-preset","veryfast","-crf","23",str(clip)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         clips.append(clip)
         t0, t1 = i*seg, (i+1)*seg
