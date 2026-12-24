@@ -71,7 +71,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase --autostash origin main
-          mkdir -p memory && touch memory/replied_comments.json memory/adaptive_mind.json history.json
-          git add -f memory/state.json memory/replied_comments.json memory/adaptive_mind.json history.json
+          mkdir -p memory && touch memory/replied_comments.json memory/adaptive_mind.json memory/streak.json history.json
+          git add -f memory/state.json memory/replied_comments.json memory/adaptive_mind.json memory/streak.json history.json
           git diff --cached --quiet || git commit -m "chore: update Adaptive Mind, state, replies & history"
           git push origin main
