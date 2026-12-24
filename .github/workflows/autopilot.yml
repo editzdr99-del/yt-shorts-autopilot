@@ -3,19 +3,28 @@ on:
   workflow_dispatch:
     inputs:
       privacy_status:
-        description: "public | unlisted | private"
+        description: "private | unlisted | public"
         required: false
-        default: "public"
+        default: "private"
       mode:
-        description: "auto | battle | in_this_world | pipeline"
+        description: "auto | dual_arena_story | battle | story | in_this_world"
         required: false
-        default: "auto"
+        default: "dual_arena_story"
+      dual_upload:
+        description: "true for Arena + Story, false for 1"
+        required: false
+        default: "true"
       skip_upload:
-        description: "true to keep artifact only"
+        description: "true to keep artifacts only, false to upload"
         required: false
-        default: "false"
-  schedule:
-    - cron: "0 6,14 * * *"
+        default: "true"
+      enable_comment_bot:
+        description: "true to attempt CTA/reply bot, false to skip"
+        required: false
+        default: "true"
+  # PAUSED: uncomment schedule only when you want automated runs
+  # schedule:
+  #   - cron: "0 6,14 * * *"
 permissions:
   contents: write
 concurrency:
@@ -33,10 +42,11 @@ jobs:
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-      PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
-      AUTOPILOT_MODE: ${{ inputs.mode || 'auto' }}
-      SKIP_UPLOAD: ${{ inputs.skip_upload || 'false' }}
-      ENABLE_COMMENT_BOT: "true"
+      PRIVACY_STATUS: ${{ inputs.privacy_status || 'private' }}
+      AUTOPILOT_MODE: ${{ inputs.mode || 'dual_arena_story' }}
+      DUAL_UPLOAD: ${{ inputs.dual_upload || 'true' }}
+      SKIP_UPLOAD: ${{ inputs.skip_upload || 'true' }}
+      ENABLE_COMMENT_BOT: ${{ inputs.enable_comment_bot || 'true' }}
       SDL_VIDEODRIVER: dummy
     steps:
       - uses: actions/checkout@v4
@@ -47,16 +57,16 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Install Python deps
         run: python -m pip install -U -r requirements.txt
-      - name: Generate video
-        run: python -c "from pathlib import Path; from series_engine import run_cns_episode; print(run_cns_episode(Path('memory/state.json'), Path('out/video.mp4'), '${AUTOPILOT_MODE}'))"
-      - name: Upload video artifact
+      - name: Generate dual CNS videos + Adaptive Mind
+        run: python -c "from pathlib import Path; from smart_mind import run_dual_cns; print(run_dual_cns(Path('memory/state.json'), Path('history.json'), '${AUTOPILOT_MODE}', '${DUAL_UPLOAD}'.lower() == 'true'))"
+      - name: Upload video artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: autopilot-video
-          path: out/video.mp4
+          name: autopilot-videos
+          path: out/*.mp4
           if-no-files-found: ignore
-      - name: Upload Short to YouTube
+      - name: Upload Shorts & engage
         if: success() && env.SKIP_UPLOAD != 'true'
         run: python -u upload_short.py
       - name: Commit updated memory and history
@@ -64,6 +74,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase --autostash origin main
-          mkdir -p memory && touch memory/replied_comments.json history.json && git add -f memory/state.json memory/replied_comments.json history.json
-          git diff --cached --quiet || git commit -m "chore: update CNS state, replies & history"
+          mkdir -p memory && touch memory/replied_comments.json memory/adaptive_mind.json history.json
+          git add -f memory/state.json memory/replied_comments.json memory/adaptive_mind.json history.json
+          git diff --cached --quiet || git commit -m "chore: update Adaptive Mind, state, replies & history"
           git push origin main
