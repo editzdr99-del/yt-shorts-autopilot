@@ -51,9 +51,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install system deps
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
       - name: Install Python deps
-        run: python -m pip install -U -r requirements.txt
+        run: python -m pip install -U -r requirements.txt gTTS
       - name: Generate dual CNS videos + Adaptive Mind
         run: python -c "from pathlib import Path; from smart_mind import run_dual_cns; print(run_dual_cns(Path('memory/state.json'), Path('history.json'), '${AUTOPILOT_MODE}', '${DUAL_UPLOAD}'.lower() == 'true'))"
       - name: Upload video artifacts

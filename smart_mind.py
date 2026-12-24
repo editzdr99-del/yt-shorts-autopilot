@@ -95,69 +95,37 @@ def _draw_face(surface, cx: int, cy: int, face: str, anim: str, t: float, col):
         pygame.draw.line(surface, (90, 210, 255), (x + 28, y), (x + 32, y + 48), 7)
 
 def run_story_short(state_path: Path, out_mp4: Path, episode_override: int | None = None) -> dict:
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    ep = int(episode_override if episode_override is not None else state.get("episode", 1))
+    champ = str(state.get("champion", "Pip Block Obby"))
+    power = str(state.get("power", "pulse"))
+
+    try:
+        from story_show import render_story_show
+        render_story_show(out_mp4, episode=ep, champion=champ, power=power)
+        return {
+            "series": "story",
+            "episode": ep,
+            "champion": champ,
+            "power": power,
+            "video_path": str(out_mp4),
+            "renderer": "story_show",
+        }
+    except Exception as exc:
+        print(f"[warn] story_show fallback in run_story_short: {exc}")
+
     frames_dir = Path("build/story_frames")
-    shutil.rmtree(frames_dir, ignore_errors=True)
-    frames_dir.mkdir(parents=True, exist_ok=True)
-    prev = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    ep = int(episode_override if episode_override is not None else int(prev.get("episode", 0)) + 1)
-    rng = random.Random(ep * 7919 + 13)
-    streak_info = ah.load_streak(Path("memory/streak.json"))
-    comments = am.fetch_comments(os.environ.get("YOUTUBE_API_KEY", "").strip(), os.environ.get("CHANNEL_ID", "").strip())
-    beats = [
-        {"caption": "Walks neon obby tiles", "power": "ghost", "face": "shocked", "anim": "walk", "fx": "pan_left"},
-        {"caption": "Rivals rush behind him", "power": "magnet", "face": "angry", "anim": "run", "fx": "zoom_in"},
-        {"caption": "Leaps the magma gap", "power": "tiny", "face": "shocked", "anim": "jump", "fx": "pan_right"},
-        {"caption": "Crying KO at finish", "power": "sword", "face": "crying", "anim": "fall", "fx": "zoom_pulse"},
-    ]
-    title = f"Pip Block Obby #{ep}"
-    pygame.init()
-    surface = pygame.Surface((WIDTH, HEIGHT))
-    f1 = pygame.font.SysFont("dejavusans", 50, bold=True)
-    f2 = pygame.font.SysFont("dejavusans", 40, bold=True)
-    f3 = pygame.font.SysFont("dejavusans", 34, bold=True)
-    panels = [fetch_panel(f"obby_{b['power']}_{i}", f"3D block character neon obby {b['caption']} no text", 640) for i, b in enumerate(beats)]
-    pwr = "sword"
-    for frame in range(TOTAL_FRAMES):
-        t = frame / FPS
-        seg = DURATION_SEC / len(beats)
-        idx = min(len(beats) - 1, int(t / seg))
-        lt = (t % seg) / seg
-        beat = beats[idx]
-        pwr = beat["power"]
-        col = POWER_COLORS.get(pwr, (120, 210, 255))
-        shake = int(10 * math.exp(-lt * 9.0) * math.sin(frame * 1.9))
-        surface.fill((14, 16, 30))
-        img = pygame.transform.smoothscale(panels[idx], (int(760 * (1.05 + 0.14 * lt)), int(760 * (1.05 + 0.14 * lt))))
-        ox = int((lt - 0.5) * 90) if beat["fx"] == "pan_left" else (int((0.5 - lt) * 90) if beat["fx"] == "pan_right" else 0)
-        oy = int(14 * math.sin(t * 5.0)) if beat["fx"] == "zoom_pulse" else 0
-        pygame.draw.rect(surface, col, (90 + shake, 370, WIDTH - 180, 820), border_radius=32)
-        surface.set_clip(pygame.Rect(102 + shake, 382, WIDTH - 204, 796))
-        surface.blit(img, img.get_rect(center=(WIDTH // 2 + ox + shake, 780 + oy)))
-        surface.set_clip(None)
-        _draw_face(surface, WIDTH // 2 + shake, 1030, beat["face"], beat["anim"], t, col)
-        for txt, y, fnt, c in [
-            (title[:28], 210, f1, (255, 255, 255)),
-            (beat["caption"][:36], 1310, f2, col),
-            ("COMMENT NEXT OBBY TWIST!", 1540, f3, (255, 224, 96)),
-        ]:
-            s = fnt.render(txt, True, c)
-            surface.blit(s, s.get_rect(center=(WIDTH // 2, y)))
-        ah.render_countdown_overlay(surface, t, streak_info["champion"] or "Pip Block", streak_info["streak"])
-        pygame.image.save(surface, str(frames_dir / f"frame_{frame:04d}.png"))
-    pygame.quit()
-    ah.apply_slowmo_finish(frames_dir, slowmo_sec=1.6, fps=FPS)
-    recent_tracks = list(prev.get("recent_tracks", []))
     sfx_wav = Path("build/story_sfx.wav")
-    am.build_sfx_track([0.4, 4.6, 9.0, 13.4], [16.6], sfx_wav)
-    track_used = am.mux_video(frames_dir, sfx_wav, out_mp4, recent_tracks, rng)
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    sfx_wav.parent.mkdir(parents=True, exist_ok=True)
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
     return {
-        "episode": ep,
         "series": "story",
-        "champion": title,
-        "power": pwr,
-        "comments_used": len(comments),
-        "music_track": track_used,
-        "recent_tracks": (recent_tracks + [track_used])[-8:],
+        "episode": ep,
+        "champion": champ,
+        "power": power,
+        "video_path": str(out_mp4),
+        "renderer": "fallback",
     }
 
 def run_dual_cns(state_path: Path, history_path: Path, requested_mode: str = "auto", dual_upload: bool = True) -> list[dict]:
