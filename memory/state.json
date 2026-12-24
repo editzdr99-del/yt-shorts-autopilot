@@ -1,11 +1,15 @@
 {
-  "episode": 2,
+  "episode": 3,
   "champion": "DREditz-i8v #5",
-  "power": "giant",
+  "power": "ghost",
   "comments_used": 12,
-  "recent_tracks": [],
+  "music_track": "synth-royalty-free-v1",
+  "recent_tracks": [
+    "synth-royalty-free-v1"
+  ],
   "recent_hooks": [
     "Ep #1: DREditz-i8v",
-    "Ep #2: DREditz-i8v #5"
+    "Ep #2: DREditz-i8v #5",
+    "Ep #3: DREditz-i8v #5"
   ]
 }
