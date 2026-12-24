@@ -70,20 +70,70 @@ def get_duration(file_path):
 
 
 def fetch_images(scenes):
+    import os, time
+    from urllib.parse import quote
+    from PIL import Image, ImageDraw
+
+    out_dir = Path("build/frames")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
+    print(f"[debug] POLLINATIONS_API_KEY set: {bool(api_key)} (len={len(api_key)})")
+
     paths = []
-    for i, prompt in enumerate(scenes):
-        encoded = urllib.parse.quote(prompt)
-        url = f"https://gen.pollinations.ai/image/{encoded}?width=720&height=1280&nologo=true&seed={i+42}"
-        headers = {"User-Agent": "Mozilla/5.0"}
-        api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
+    palettes = [
+        ((18, 12, 38), (0, 245, 255), (255, 65, 140)),
+        ((24, 14, 24), (255, 140, 0), (255, 40, 90)),
+        ((10, 26, 36), (70, 255, 170), (140, 90, 255)),
+    ]
+
+    for idx, scene in enumerate(scenes):
+        prompt = scene.get("image_prompt") or scene.get("visual") or "3D Roblox neon scene"
+        seed = 42 + idx
+        encoded = quote(f"3D Roblox avatar style, {prompt}, vertical")
+        out_path = out_dir / f"scene_{idx:02d}.png"
+        ok = False
+
         if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        r = requests.get(url, headers=headers, timeout=60)
-        r.raise_for_status()
-        out = f"build/scene_{i}.jpg"
-        with open(out, "wb") as f:
-            f.write(r.content)
-        paths.append(out)
+            attempts = [
+                (
+                    f"https://gen.pollinations.ai/image/{encoded}?width=720&height=1280&nologo=true&seed={seed}",
+                    {"User-Agent": "Mozilla/5.0", "Authorization": f"Bearer {api_key}"},
+                ),
+                (
+                    f"https://gen.pollinations.ai/image/{encoded}?width=720&height=1280&nologo=true&seed={seed}&key={quote(api_key)}",
+                    {"User-Agent": "Mozilla/5.0"},
+                ),
+            ]
+            for url, headers in attempts:
+                try:
+                    r = requests.get(url, headers=headers, timeout=45)
+                    is_img = r.content[:8] == b"\x89PNG\r\n\x1a\n" or r.content[:3] == b"\xff\xd8\xff"
+                    if r.status_code == 200 and is_img:
+                        out_path.write_bytes(r.content)
+                        ok = True
+                        break
+                    print(f"[warn] Pollinations scene {idx}: HTTP {r.status_code}")
+                except Exception as exc:
+                    print(f"[warn] Pollinations scene {idx}: {exc}")
+
+        if not ok:
+            bg, c1, c2 = palettes[idx % len(palettes)]
+            img = Image.new("RGB", (720, 1280), bg)
+            draw = ImageDraw.Draw(img)
+            for y in range(0, 1280, 40):
+                draw.line([(0, y), (720, y)], fill=(35, 30, 65), width=1)
+            for x in range(0, 720, 80):
+                draw.line([(x, 0), (x, 1280)], fill=(35, 30, 65), width=1)
+            draw.rectangle([120, 260, 600, 960], outline=c1, width=6)
+            draw.rectangle([250, 430, 470, 650], fill=c2, outline=c1, width=4)
+            draw.rectangle([270, 660, 450, 910], fill=c1, outline=(255, 255, 255), width=3)
+            draw.text((255, 160), f"SCENE {idx + 1}", fill=c1)
+            img.save(out_path)
+            print(f"[fallback] Local 720x1280 frame saved for scene {idx}")
+
+        paths.append(str(out_path))
+        time.sleep(1)
+
     return paths
 
 
