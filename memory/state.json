@@ -1,7 +1,7 @@
 {
-  "episode": 5,
+  "episode": 6,
   "series": "arena",
-  "champion": "DREditz-i8v #5",
+  "champion": "DREditz-i8v #6",
   "power": "ghost",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
@@ -20,14 +20,14 @@
     {
       "slot": 1,
       "series": "arena",
-      "champion": "DREditz-i8v #5",
+      "champion": "DREditz-i8v #6",
       "power": "ghost",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "Pip Block Obby #5",
+      "champion": "Pip Block Obby #6",
       "power": "sword",
       "video_path": "out/video_2.mp4"
     }
