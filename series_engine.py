@@ -26,25 +26,33 @@ def _clean_gemini_url(model: str) -> str:
 
 def gemini_json(prompt: str, temperature: float = 0.7) -> dict | None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+    primary = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
     if not api_key:
         return None
 
-    url = _clean_gemini_url(model)
+    candidates = [m for m in [primary, "gemini-2.0-flash", "gemini-1.5-flash"] if m]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
     }
-    try:
-        resp = requests.post(url, params={"key": api_key}, json=payload, timeout=25)
-        resp.raise_for_status()
-        body = resp.json()
-        parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
-        return am.extract_json_object(text)
-    except Exception as exc:
-        print(f"[warn] gemini_json fallback: {exc}")
-        return None
+    last_exc = None
+    for model in candidates:
+        url = _clean_gemini_url(model)
+        try:
+            resp = requests.post(url, params={"key": api_key}, json=payload, timeout=25)
+            if resp.status_code == 404:
+                last_exc = Exception(f"404 for {model}")
+                continue
+            resp.raise_for_status()
+            body = resp.json()
+            parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+            return am.extract_json_object(text)
+        except Exception as exc:
+            last_exc = exc
+            break
+    print(f"[warn] gemini_json fallback: {last_exc}")
+    return None
 
 
 def get_ball_sprite(power: str, radius: int) -> pygame.Surface:
