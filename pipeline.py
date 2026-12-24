@@ -75,10 +75,10 @@ def fetch_images(scenes):
         encoded = urllib.parse.quote(prompt)
         url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&nologo=true&seed={i+42}"
         headers = {"User-Agent": "Mozilla/5.0"}
-            api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
-            if api_key:
-                headers["Authorization"] = f"Bearer {api_key}"
-            r = requests.get(url, headers=headers, timeout=60)
+        api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        r = requests.get(url, headers=headers, timeout=60)
         r.raise_for_status()
         out = f"build/scene_{i}.jpg"
         with open(out, "wb") as f:
