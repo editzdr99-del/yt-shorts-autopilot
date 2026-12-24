@@ -3,30 +3,39 @@ on:
   workflow_dispatch:
     inputs:
       privacy_status:
-        description: "YouTube privacy status"
+        description: "public | unlisted | private"
         required: false
-        default: "private"
+        default: "public"
       mode:
-        description: "battle | auto"
+        description: "battle | pipeline"
         required: false
         default: "battle"
+      skip_upload:
+        description: "true to keep artifact only"
+        required: false
+        default: "false"
   schedule:
     - cron: "0 6,14 * * *"
 permissions:
   contents: write
+concurrency:
+  group: autopilot-main
+  cancel-in-progress: false
 jobs:
   autopilot:
     runs-on: ubuntu-latest
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+      POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-      PRIVACY_STATUS: ${{ inputs.privacy_status || 'private' }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
       AUTOPILOT_MODE: ${{ inputs.mode || 'battle' }}
+      SKIP_UPLOAD: ${{ inputs.skip_upload || 'false' }}
       SDL_VIDEODRIVER: dummy
     steps:
       - uses: actions/checkout@v4
@@ -37,8 +46,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Install Python deps
         run: python -m pip install -U -r requirements.txt
-      - name: Run arena battle generator
-        run: python -c "from pathlib import Path; from arena_mode import run_battle_short; print(run_battle_short(Path('memory/state.json'), Path('out/video.mp4')))"
+      - name: Generate video
+        run: |
+          if [ "${AUTOPILOT_MODE}" = "pipeline" ]; then
+            python -u pipeline.py
+          else
+            python -c "from pathlib import Path; from arena_mode import run_battle_short; print(run_battle_short(Path('memory/state.json'), Path('out/video.mp4')))"
+          fi
       - name: Upload video artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -46,10 +60,14 @@ jobs:
           name: autopilot-video
           path: out/video.mp4
           if-no-files-found: ignore
-      - name: Commit updated memory state
+      - name: Upload Short to YouTube
+        if: success() && env.SKIP_UPLOAD != 'true' && env.AUTOPILOT_MODE == 'battle'
+        run: python -u upload_short.py
+      - name: Commit updated memory and history
         run: |
-          git config user.name bot
-          git config user.email bot@users.noreply.github.com
-          git add -f memory/state.json
-          git diff --cached --quiet || git commit -m "chore: update autopilot state"
-          git push
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin main
+          git add -f memory/state.json history.json
+          git diff --cached --quiet || git commit -m "chore: update autopilot state & history"
+          git push origin main
