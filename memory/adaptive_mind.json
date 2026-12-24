@@ -1,0 +1,25 @@
+{
+  "weights": {
+    "arena": 0.4275,
+    "story": 0.4204,
+    "in_this_world": 0.1522
+  },
+  "recent_counts": {
+    "arena": 2,
+    "story": 0,
+    "in_this_world": 1
+  },
+  "samples_evaluated": 3,
+  "last_streak_series": "in_this_world",
+  "updated_at": "2026-12-24T08:54:35.436705+00:00",
+  "updated_by": "adaptive_mind_v3",
+  "runs": 1,
+  "last_batch": [
+    "arena",
+    "story"
+  ],
+  "champion_streak": {
+    "champion": "DREditz-i8v 5",
+    "streak": 1
+  }
+}
