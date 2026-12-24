@@ -48,7 +48,7 @@ def generate_script(past_titles):
       ]
     }}
     """
-    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
     text = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
     return json.loads(text)
 
