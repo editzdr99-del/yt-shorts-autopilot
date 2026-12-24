@@ -7,9 +7,9 @@ on:
         required: false
         default: "public"
       mode:
-        description: "battle | pipeline"
+        description: "auto | battle | in_this_world | pipeline"
         required: false
-        default: "battle"
+        default: "auto"
       skip_upload:
         description: "true to keep artifact only"
         required: false
@@ -34,8 +34,9 @@ jobs:
       CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
-      AUTOPILOT_MODE: ${{ inputs.mode || 'battle' }}
+      AUTOPILOT_MODE: ${{ inputs.mode || 'auto' }}
       SKIP_UPLOAD: ${{ inputs.skip_upload || 'false' }}
+      ENABLE_COMMENT_BOT: "true"
       SDL_VIDEODRIVER: dummy
     steps:
       - uses: actions/checkout@v4
@@ -47,12 +48,7 @@ jobs:
       - name: Install Python deps
         run: python -m pip install -U -r requirements.txt
       - name: Generate video
-        run: |
-          if [ "${AUTOPILOT_MODE}" = "pipeline" ]; then
-            python -u pipeline.py
-          else
-            python -c "from pathlib import Path; from arena_mode import run_battle_short; print(run_battle_short(Path('memory/state.json'), Path('out/video.mp4')))"
-          fi
+        run: python -c "from pathlib import Path; from series_engine import run_cns_episode; print(run_cns_episode(Path('memory/state.json'), Path('out/video.mp4'), '${AUTOPILOT_MODE}'))"
       - name: Upload video artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -61,13 +57,13 @@ jobs:
           path: out/video.mp4
           if-no-files-found: ignore
       - name: Upload Short to YouTube
-        if: success() && env.SKIP_UPLOAD != 'true' && env.AUTOPILOT_MODE == 'battle'
+        if: success() && env.SKIP_UPLOAD != 'true'
         run: python -u upload_short.py
       - name: Commit updated memory and history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase --autostash origin main
-          git add -f memory/state.json history.json
-          git diff --cached --quiet || git commit -m "chore: update autopilot state & history"
+          git add -f memory/state.json memory/replied_comments.json history.json
+          git diff --cached --quiet || git commit -m "chore: update CNS state, replies & history"
           git push origin main

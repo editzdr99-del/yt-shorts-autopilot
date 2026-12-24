@@ -33,14 +33,104 @@ def get_youtube_client():
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube.upload"],
+        scopes=["https://www.googleapis.com/auth/youtube.force-ssl"],
     )
     return build("youtube", "v3", credentials=creds)
+
+
+def build_cta_comment(series: str, ep: int, champ: str, power: str) -> str:
+    if series == "in_this_world":
+        return (
+            f"In This World #{ep} is live! Drop YOUR wild rule + power (fire/ice/giant/tiny/ghost/magnet/sword) "
+            "and it could enter the next episode."
+        )
+    return (
+        f"Ep #{ep} winner: {champ} [{power.upper()}]! Comment your fighter name + power "
+        "to battle in the next Arena Short."
+    )
+
+
+def generate_reply_with_gemini(comment_text: str, series: str, ep: int) -> str:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    model = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+    fallback = f"Locked in for Ep #{ep + 1}! Drop a power too (fire/ice/giant/tiny/ghost/magnet/sword)."
+    if not api_key:
+        return fallback
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        prompt = (
+            f"Reply in 1 short hype sentence (<=140 chars) to this YouTube Shorts comment "
+            f"for {series} Ep #{ep}, inviting them to comment their fighter/rule for next episode: {comment_text}"
+        )
+        r = requests.post(url, params={"key": api_key}, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=15)
+        r.raise_for_status()
+        parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        reply = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+        return reply[:220] if reply else fallback
+    except Exception:
+        return fallback
+
+
+def post_cta_and_replies(youtube, video_id: str, channel_id: str, series: str, ep: int, champ: str, power: str) -> None:
+    if not video_id:
+        return
+    try:
+        cta = build_cta_comment(series, ep, champ, power)
+        youtube.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "channelId": channel_id or "",
+                    "videoId": video_id,
+                    "topLevelComment": {"snippet": {"textOriginal": cta}},
+                }
+            },
+        ).execute()
+        print(f"Posted CTA comment on {video_id}")
+    except Exception as exc:
+        print(f"[warn] CTA comment failed: {exc}")
+
+    if not channel_id:
+        return
+
+    replied_path = Path("memory/replied_comments.json")
+    replied = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+    replied_set = set(replied if isinstance(replied, list) else [])
+
+    try:
+        threads = youtube.commentThreads().list(
+            part="snippet",
+            allThreadsRelatedToChannelId=channel_id,
+            maxResults=10,
+            order="time",
+        ).execute()
+        replies_sent = 0
+        for item in threads.get("items", []):
+            if replies_sent >= 3:
+                break
+            thread_id = item.get("id")
+            top = item.get("snippet", {}).get("topLevelComment", {}).get("snippet", {})
+            author_channel = (top.get("authorChannelId") or {}).get("value", "")
+            text = (top.get("textOriginal") or "").strip()
+            if not thread_id or thread_id in replied_set or not text or author_channel == channel_id:
+                continue
+            reply_text = generate_reply_with_gemini(text, series, ep)
+            youtube.comments().insert(
+                part="snippet",
+                body={"snippet": {"parentId": thread_id, "textOriginal": reply_text}},
+            ).execute()
+            replied_set.add(thread_id)
+            replies_sent += 1
+            print(f"Replied to comment thread {thread_id}")
+        replied_path.write_text(json.dumps(sorted(replied_set)[-500:], indent=2) + "\n", encoding="utf-8")
+    except Exception as exc:
+        print(f"[warn] comment reply bot skipped/failed: {exc}")
 
 
 def main():
     video_path = Path(os.environ.get("VIDEO_PATH", "out/video.mp4"))
     state_path = Path(os.environ.get("STATE_PATH", "memory/state.json"))
+    channel_id = os.environ.get("CHANNEL_ID", "").strip()
     privacy_status = (os.environ.get("PRIVACY_STATUS") or "public").strip().lower()
     if privacy_status not in {"public", "unlisted", "private"}:
         privacy_status = "public"
@@ -51,16 +141,23 @@ def main():
 
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     ep = state.get("episode", 1)
+    series = state.get("series", "arena")
     champ = state.get("champion", "Champion")
     power = state.get("power", "arena")
     comments_used = state.get("comments_used", 0)
 
-    title = f"Ep #{ep}: {champ} [{power.upper()}] Wins Comment Arena! #Shorts"[:100]
+    if series == "in_this_world":
+        title = f"In This World #{ep}: {champ} [{power.upper()}] #Shorts"[:100]
+    elif series == "pipeline":
+        title = f"CNS Trend #{ep}: {champ} #Shorts"[:100]
+    else:
+        title = f"Ep #{ep}: {champ} [{power.upper()}] Wins Comment Arena! #Shorts"[:100]
+
     description = (
-        f"Episode #{ep} comment-powered ball battle.\n"
-        f"Winner: {champ} ({power}) | Comments mapped: {comments_used}\n"
-        "Drop a comment to enter the next arena battle!\n"
-        "#Shorts #ArenaBattle #CommentBattle"
+        f"Series: {series} | Episode #{ep}\n"
+        f"Highlight: {champ} ({power}) | Comments mapped: {comments_used}\n"
+        "Drop a comment with your fighter name & power for the next Short!\n"
+        "#Shorts #ArenaBattle #InThisWorld #CommentBattle"
     )
 
     youtube = get_youtube_client()
@@ -68,7 +165,7 @@ def main():
         "snippet": {
             "title": title,
             "description": description,
-            "tags": ["Shorts", "ArenaBattle", "CommentBattle", power],
+            "tags": ["Shorts", "ArenaBattle", "InThisWorld", series, power],
             "categoryId": "24",
         },
         "status": {
@@ -84,13 +181,16 @@ def main():
         _, response = request.next_chunk()
 
     video_id = response.get("id", "")
-    print(f"Uploaded Video ID: {video_id} Privacy: {privacy_status}")
+    print(f"Uploaded Video ID: {video_id} Series: {series} Privacy: {privacy_status}")
+
+    if os.environ.get("ENABLE_COMMENT_BOT", "true").lower() == "true":
+        post_cta_and_replies(youtube, video_id, channel_id, series, ep, champ, power)
 
     history_path = Path("history.json")
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
     if not isinstance(history, list):
         history = []
-    history.append({"episode": ep, "video_id": video_id, "champion": champ, "privacy": privacy_status})
+    history.append({"episode": ep, "series": series, "video_id": video_id, "champion": champ, "privacy": privacy_status})
     history_path.write_text(json.dumps(history[-100:], indent=2) + "\n", encoding="utf-8")
 
 
