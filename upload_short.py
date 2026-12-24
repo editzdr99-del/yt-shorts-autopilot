@@ -15,7 +15,7 @@ def get_youtube_client():
     refresh_token = os.environ["YOUTUBE_REFRESH_TOKEN"].strip()
 
     token_resp = requests.post(
-        "[https://oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)",
+        "https://oauth2.googleapis.com/token",
         data={
             "client_id": client_id,
             "client_secret": client_secret,
@@ -30,10 +30,10 @@ def get_youtube_client():
     creds = Credentials(
         token=access_token,
         refresh_token=refresh_token,
-        token_uri="[https://oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)",
+        token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["[https://www.googleapis.com/auth/youtube.upload](https://www.googleapis.com/auth/youtube.upload)"],
+        scopes=["https://www.googleapis.com/auth/youtube.upload"],
     )
     return build("youtube", "v3", credentials=creds)
 
