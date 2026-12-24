@@ -1,8 +1,10 @@
 {
-  "episode": 0,
-  "champion": "",
-  "power": "",
-  "comments_used": 0,
+  "episode": 1,
+  "champion": "DREditz-i8v",
+  "power": "giant",
+  "comments_used": 12,
   "recent_tracks": [],
-  "recent_hooks": []
+  "recent_hooks": [
+    "Ep #1: DREditz-i8v"
+  ]
 }
