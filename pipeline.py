@@ -1,0 +1,163 @@
+import asyncio
+import json
+import os
+import subprocess
+import urllib.parse
+import requests
+import edge_tts
+from google import genai
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+HISTORY_FILE = "history.json"
+os.makedirs("build", exist_ok=True)
+
+
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, "r") as f:
+            return json.load(f)
+    return []
+
+
+def save_history(history):
+    with open(HISTORY_FILE, "w") as f:
+        json.dump(history[-50:], f, indent=2)
+
+
+def generate_script(past_titles):
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    prompt = f"""
+    Write a viral 30-second Roblox-style 3D cartoon story Short.
+    Hook the viewer in the first 2 seconds (e.g., "In this town, nobody is allowed to jump...").
+    Avoid repeating these past titles: {past_titles}
+
+    Return STRICT JSON only, no markdown fences:
+    {{
+      "title": "Catchy short title #shorts #roblox",
+      "description": "1 sentence description #shorts #roblox #animation",
+      "narration": "Full spoken script under 75 words.",
+      "scenes": [
+        "3D Roblox avatar style, blocky character looking shocked in a glowing town, vibrant lighting, vertical",
+        "3D Roblox avatar style, blocky character running from a giant shadow, neon street, vertical",
+        "3D Roblox avatar style, close-up of glowing timer counting down, dramatic rim light, vertical",
+        "3D Roblox avatar style, blocky character leaping over a laser barrier, dynamic angle, vertical",
+        "3D Roblox avatar style, crowd cheering in a futuristic plaza, vibrant colors, vertical",
+        "3D Roblox avatar style, blocky character winking at camera, comic 3D render, vertical"
+      ]
+    }}
+    """
+    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    text = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
+    return json.loads(text)
+
+
+async def make_voice(text, out_path="build/voice.mp3"):
+    communicate = edge_tts.Communicate(text, voice="en-US-ChristopherNeural", rate="+5%")
+    await communicate.save(out_path)
+
+
+def get_duration(file_path):
+    res = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", file_path,
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    return float(res.stdout.strip())
+
+
+def fetch_images(scenes):
+    paths = []
+    for i, prompt in enumerate(scenes):
+        encoded = urllib.parse.quote(prompt)
+        url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&nologo=true&seed={i+42}"
+        r = requests.get(url, timeout=60)
+        r.raise_for_status()
+        out = f"build/scene_{i}.jpg"
+        with open(out, "wb") as f:
+            f.write(r.content)
+        paths.append(out)
+    return paths
+
+
+def build_video(image_paths, audio_path, out_path="build/final.mp4"):
+    total_dur = get_duration(audio_path)
+    per_scene = total_dur / len(image_paths)
+    frames = max(1, int(per_scene * 30))
+
+    clips = []
+    for i, img in enumerate(image_paths):
+        clip = f"build/clip_{i}.mp4"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-loop", "1", "-i", img,
+                "-vf", f"scale=720:1280,zoompan=z='min(zoom+0.0015,1.15)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=720x1280:fps=30",
+                "-t", f"{per_scene:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", clip,
+            ],
+            check=True,
+        )
+        clips.append(clip)
+
+    concat_file = "build/concat.txt"
+    with open(concat_file, "w") as f:
+        for c in clips:
+            f.write(f"file '{os.path.abspath(c)}'\n")
+
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_file,
+            "-i", audio_path, "-c:v", "libx264", "-c:a", "aac", "-shortest", out_path,
+        ],
+        check=True,
+    )
+    return out_path
+
+
+def upload_to_youtube(video_path, title, description):
+    privacy_status = os.getenv("YT_PRIVACY_STATUS", "private")
+    creds = Credentials(
+        token=None,
+        refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=os.environ["YOUTUBE_CLIENT_ID"],
+        client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
+    )
+    youtube = build("youtube", "v3", credentials=creds)
+    body = {
+        "snippet": {
+            "title": title[:100],
+            "description": description,
+            "tags": ["shorts", "roblox", "ai", "story"],
+            "categoryId": "24",
+        },
+        "status": {
+            "privacyStatus": privacy_status,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    req = youtube.videos().insert(
+        part="snippet,status",
+        body=body,
+        media_body=MediaFileUpload(video_path, chunksize=-1, resumable=True),
+    )
+    resp = req.execute()
+    print("Uploaded Video ID:", resp["id"], "Privacy:", privacy_status)
+
+
+if __name__ == "__main__":
+    history = load_history()
+    script = generate_script(history)
+    print("Generated:", script["title"])
+
+    asyncio.run(make_voice(script["narration"]))
+    images = fetch_images(script["scenes"])
+    video = build_video(images, "build/voice.mp3")
+
+    if os.environ.get("YOUTUBE_REFRESH_TOKEN"):
+        upload_to_youtube(video, script["title"], script["description"])
+
+    history.append(script["title"])
+    save_history(history)
