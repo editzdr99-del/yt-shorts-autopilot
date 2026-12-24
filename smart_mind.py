@@ -198,6 +198,8 @@ def adaptive_weights_from_history(history_path: Path) -> dict:
         return {"series_weights": weights, "hook_styles": HOOK_STYLES}
     totals = {k: [0.0, 0] for k in weights}
     for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict):
+            continue
         s = str(r.get("series", "")).strip()
         if s not in totals:
             continue
