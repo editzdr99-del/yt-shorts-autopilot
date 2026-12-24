@@ -106,7 +106,7 @@ def pick_fighters_with_gemini(comments: list[dict], prev_champ: str, rng: random
             '{"fighters":[{"name":"...","power":"..."}]}'
             f"\nComments: {json.dumps(comments, ensure_ascii=True)}"
         )
-        url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
