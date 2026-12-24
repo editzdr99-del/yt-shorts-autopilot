@@ -160,3 +160,11 @@ def render_story_show(out_mp4: Path, episode: int = 1, champion: str = "Pip Bloc
     subprocess.run(["ffmpeg","-y","-i",str(vid_mp4),"-i",str(mix),"-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(out_mp4)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"[story_show] rendered {out_mp4} panels={panels_ok}/{len(lines)} voiced={voiced}/{len(lines)}")
     return out_mp4
+
+
+def build_hook_variants(episode: int, champion: str, power: str) -> list[str]:
+    return [
+        f"Ep #{episode}: {champion} vs {power} — don't blink.",
+        f"Why did {champion} trigger {power} right there?!",
+        f"Plot twist in {champion}: {power} changes everything.",
+    ]

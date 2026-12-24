@@ -26,7 +26,6 @@ on:
     - cron: "30 6 * * *"   # 12:00 PM IST (midday peak)
     - cron: "30 12 * * *"  # 6:00 PM IST (evening ramp)
     - cron: "30 14 * * *"  # 8:00 PM IST (prime Shorts peak)
-    - cron: "30 16 * * *"  # 10:00 PM IST (late-night / global)
 permissions:
   contents: write
 concurrency:
@@ -50,6 +49,7 @@ jobs:
       SKIP_UPLOAD: ${{ github.event_name == 'schedule' && 'false' || (inputs.skip_upload || 'true') }}
       ENABLE_COMMENT_BOT: ${{ inputs.enable_comment_bot || 'true' }}
       SDL_VIDEODRIVER: dummy
+      SCHEDULE_SLOT_UTC: ${{ github.event.schedule || github.event_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

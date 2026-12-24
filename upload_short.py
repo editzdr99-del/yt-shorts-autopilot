@@ -1,3 +1,5 @@
+import urllib.parse
+import urllib.request
 from googleapiclient.errors import ResumableUploadError
 import json
 import os
@@ -187,6 +189,48 @@ def _upload_slot(youtube, video_path: Path, ep: int, series: str, champ: str, po
     return vid
 
 
+def refresh_history_metrics(history_path: Path, api_key: str) -> None:
+    if not api_key or not history_path.exists():
+        return
+    try:
+        rows = json.loads(history_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if not isinstance(rows, list):
+        return
+    ids = [str(r.get("video_id", "")).strip() for r in rows if str(r.get("video_id", "")).strip()]
+    ids = list(dict.fromkeys(ids))[-40:]
+    if not ids:
+        return
+    url = (
+        "https://www.googleapis.com/youtube/v3/videos"
+        f"?part=statistics&id={urllib.parse.quote(','.join(ids))}&key={urllib.parse.quote(api_key)}"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"[warn] metrics refresh skipped: {exc}")
+        return
+    stats_map = {
+        item.get("id", ""): item.get("statistics", {})
+        for item in payload.get("items", [])
+        if isinstance(item, dict)
+    }
+    changed = False
+    for r in rows:
+        vid = str(r.get("video_id", "")).strip()
+        if vid in stats_map:
+            st = stats_map[vid]
+            r["metrics"] = {
+                "views": int(st.get("viewCount", 0) or 0),
+                "likes": int(st.get("likeCount", 0) or 0),
+                "comments": int(st.get("commentCount", 0) or 0),
+            }
+            changed = True
+    if changed:
+        history_path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+
 def main():
     default_video = Path(os.environ.get("VIDEO_PATH", "out/video.mp4"))
     state_path = Path(os.environ.get("STATE_PATH", "memory/state.json"))
@@ -229,9 +273,21 @@ def main():
         champ = str(item.get("champion", "Champion"))
         power = str(item.get("power", "arena"))
         vid = _upload_slot(youtube, vpath, ep, series, champ, power, comments_used, privacy_status)
-        if not first_vid:
-            first_vid = vid
-        history.append({"episode": ep, "series": series, "video_id": vid, "champion": champ, "privacy": privacy_status})
+        slot_utc = os.environ.get("SCHEDULE_SLOT_UTC", "manual")
+        if vid:
+            if not first_vid:
+                first_vid = vid
+            history.append({
+                "episode": ep,
+                "series": series,
+                "video_id": vid,
+                "champion": champ,
+                "power": power,
+                "slot_utc": slot_utc,
+                "privacy": privacy_status,
+            })
+        else:
+            print(f"[info] skipped history entry for {series} ep={ep} (empty video_id)")
 
     if not first_vid:
         sys.exit(1)

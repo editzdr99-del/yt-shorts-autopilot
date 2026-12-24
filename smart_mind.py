@@ -180,3 +180,34 @@ def run_dual_cns(state_path: Path, history_path: Path, requested_mode: str = "au
     }, indent=2) + "\n", encoding="utf-8")
     shutil.copyfile(results[0]["video_path"], "out/video.mp4")
     return results
+
+
+HOOK_STYLES = (
+    "WAIT UNTIL 0:08 — {champ} almost threw this.",
+    "Nobody survives {power} like {champ} in Ep #{ep}.",
+    "3 seconds to decide: is {champ} broken or cooked?",
+)
+
+def adaptive_weights_from_history(history_path: Path) -> dict:
+    weights = {"arena": 1.0, "story": 1.0, "in_this_world": 1.0}
+    if not history_path.exists():
+        return {"series_weights": weights, "hook_styles": HOOK_STYLES}
+    try:
+        rows = json.loads(history_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"series_weights": weights, "hook_styles": HOOK_STYLES}
+    totals = {k: [0.0, 0] for k in weights}
+    for r in rows if isinstance(rows, list) else []:
+        s = str(r.get("series", "")).strip()
+        if s not in totals:
+            continue
+        m = r.get("metrics") or {}
+        score = float(m.get("views", 0) or 0) + 5.0 * float(m.get("likes", 0) or 0)
+        totals[s][0] += score
+        totals[s][1] += 1
+    avg_all = sum(v[0] for v in totals.values()) / max(1, sum(v[1] for v in totals.values()))
+    for s, (tot, cnt) in totals.items():
+        if cnt >= 2 and avg_all > 0:
+            ratio = (tot / cnt) / avg_all
+            weights[s] = max(0.5, min(2.0, round(0.65 + 0.35 * ratio, 3)))
+    return {"series_weights": weights, "hook_styles": HOOK_STYLES}
