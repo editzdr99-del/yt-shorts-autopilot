@@ -25,7 +25,20 @@ def get_youtube_client():
         timeout=20,
     )
     token_resp.raise_for_status()
-    access_token = token_resp.json()["access_token"]
+    token_data = token_resp.json()
+    access_token = token_data["access_token"]
+    granted_scope = token_data.get("scope", "")
+    print(f"[oauth] granted scope: {granted_scope or '(none returned)'}")
+    if "youtube.force-ssl" not in granted_scope:
+        try:
+            info = requests.get(
+                "https://oauth2.googleapis.com/tokeninfo",
+                params={"access_token": access_token},
+                timeout=15,
+            ).json()
+            print(f"[oauth] tokeninfo scope: {info.get('scope', '(unknown)')}")
+        except Exception as exc:
+            print(f"[warn] tokeninfo check failed: {exc}")
 
     creds = Credentials(
         token=access_token,
@@ -184,7 +197,10 @@ def main():
     print(f"Uploaded Video ID: {video_id} Series: {series} Privacy: {privacy_status}")
 
     if os.environ.get("ENABLE_COMMENT_BOT", "true").lower() == "true":
-        post_cta_and_replies(youtube, video_id, channel_id, series, ep, champ, power)
+        try:
+            post_cta_and_replies(youtube, video_id, channel_id, series, ep, champ, power)
+        except Exception as exc:
+            print(f"[warn] comment bot non-fatal error: {exc}")
 
     history_path = Path("history.json")
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
