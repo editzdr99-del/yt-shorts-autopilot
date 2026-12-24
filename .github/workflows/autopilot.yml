@@ -22,6 +22,11 @@ on:
         description: "true to attempt CTA/reply bot, false to skip"
         required: false
         default: "true"
+  schedule:
+    - cron: "30 6 * * *"   # 12:00 PM IST (midday peak)
+    - cron: "30 12 * * *"  # 6:00 PM IST (evening ramp)
+    - cron: "30 14 * * *"  # 8:00 PM IST (prime Shorts peak)
+    - cron: "30 16 * * *"  # 10:00 PM IST (late-night / global)
 permissions:
   contents: write
 concurrency:
@@ -39,10 +44,10 @@ jobs:
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-      PRIVACY_STATUS: ${{ inputs.privacy_status || 'private' }}
+      PRIVACY_STATUS: ${{ github.event_name == 'schedule' && 'public' || (inputs.privacy_status || 'private') }}
       AUTOPILOT_MODE: ${{ inputs.mode || 'dual_arena_story' }}
       DUAL_UPLOAD: ${{ inputs.dual_upload || 'true' }}
-      SKIP_UPLOAD: ${{ inputs.skip_upload || 'true' }}
+      SKIP_UPLOAD: ${{ github.event_name == 'schedule' && 'false' || (inputs.skip_upload || 'true') }}
       ENABLE_COMMENT_BOT: ${{ inputs.enable_comment_bot || 'true' }}
       SDL_VIDEODRIVER: dummy
     steps:
@@ -54,6 +59,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
       - name: Install Python deps
         run: python -m pip install -U -r requirements.txt gTTS
+      - name: 7-day public test window guard # 7-DAY-PUBLIC-TEST-GUARD
+        if: github.event_name == 'schedule'
+        run: |
+          TODAY_UTC=$(date -u +%F)
+          if [ "$TODAY_UTC" \> "2026-12-31" ]; then
+            echo "7-day public test ended ($TODAY_UTC); skipping scheduled run."
+            exit 0
+          fi
       - name: Generate dual CNS videos + Adaptive Mind
         run: python -c "from pathlib import Path; from smart_mind import run_dual_cns; print(run_dual_cns(Path('memory/state.json'), Path('history.json'), '${AUTOPILOT_MODE}', '${DUAL_UPLOAD}'.lower() == 'true'))"
       - name: Upload video artifacts
