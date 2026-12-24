@@ -1,3 +1,4 @@
+from pathlib import Path
 import asyncio
 import json
 import os
@@ -70,6 +71,7 @@ def get_duration(file_path):
 
 
 def fetch_images(scenes):
+    from pathlib import Path
     import os, time
     from urllib.parse import quote
     from PIL import Image, ImageDraw
