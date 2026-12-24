@@ -107,7 +107,11 @@ def post_cta_and_replies(youtube, video_id: str, channel_id: str, series: str, e
         return
 
     replied_path = Path("memory/replied_comments.json")
-    replied = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+    try:
+        replied = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+        if not isinstance(replied, list): replied = []
+    except Exception:
+        replied = []
     replied_set = set(replied if isinstance(replied, list) else [])
 
     try:
@@ -140,27 +144,11 @@ def post_cta_and_replies(youtube, video_id: str, channel_id: str, series: str, e
         print(f"[warn] comment reply bot skipped/failed: {exc}")
 
 
-def main():
-    video_path = Path(os.environ.get("VIDEO_PATH", "out/video.mp4"))
-    state_path = Path(os.environ.get("STATE_PATH", "memory/state.json"))
-    channel_id = os.environ.get("CHANNEL_ID", "").strip()
-    privacy_status = (os.environ.get("PRIVACY_STATUS") or "public").strip().lower()
-    if privacy_status not in {"public", "unlisted", "private"}:
-        privacy_status = "public"
-
-    if not video_path.exists():
-        print(f"[error] missing {video_path}")
-        sys.exit(1)
-
-    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    ep = state.get("episode", 1)
-    series = state.get("series", "arena")
-    champ = state.get("champion", "Champion")
-    power = state.get("power", "arena")
-    comments_used = state.get("comments_used", 0)
-
+def _upload_slot(youtube, video_path: Path, ep: int, series: str, champ: str, power: str, comments_used: int, privacy_status: str) -> str:
     if series == "in_this_world":
         title = f"In This World #{ep}: {champ} [{power.upper()}] #Shorts"[:100]
+    elif series == "story":
+        title = f"Block Story #{ep}: {champ} #Shorts"[:100]
     elif series == "pipeline":
         title = f"CNS Trend #{ep}: {champ} #Shorts"[:100]
     else:
@@ -169,45 +157,89 @@ def main():
     description = (
         f"Series: {series} | Episode #{ep}\n"
         f"Highlight: {champ} ({power}) | Comments mapped: {comments_used}\n"
-        "Drop a comment with your fighter name & power for the next Short!\n"
-        "#Shorts #ArenaBattle #InThisWorld #CommentBattle"
+        "Drop a comment with your fighter name, block rule, or plot twist for the next Short!\n"
+        "#Shorts #ArenaBattle #RobloxStory #InThisWorld"
     )
-
-    youtube = get_youtube_client()
     body = {
         "snippet": {
             "title": title,
             "description": description,
-            "tags": ["Shorts", "ArenaBattle", "InThisWorld", series, power],
+            "tags": ["Shorts", "ArenaBattle", "RobloxStory", "InThisWorld", series, power],
             "categoryId": "24",
         },
-        "status": {
-            "privacyStatus": privacy_status,
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": {"privacyStatus": privacy_status, "selfDeclaredMadeForKids": False},
     }
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True)
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    resp = None
+    while resp is None:
+        _, resp = req.next_chunk()
+    vid = resp.get("id", "")
+    print(f"Uploaded Video ID: {vid} Series: {series} Privacy: {privacy_status}")
+    return vid
 
-    response = None
-    while response is None:
-        _, response = request.next_chunk()
 
-    video_id = response.get("id", "")
-    print(f"Uploaded Video ID: {video_id} Series: {series} Privacy: {privacy_status}")
+def main():
+    default_video = Path(os.environ.get("VIDEO_PATH", "out/video.mp4"))
+    state_path = Path(os.environ.get("STATE_PATH", "memory/state.json"))
+    channel_id = os.environ.get("CHANNEL_ID", "").strip()
+    privacy_status = (os.environ.get("PRIVACY_STATUS") or "private").strip().lower()
+    if privacy_status not in {"public", "unlisted", "private"}:
+        privacy_status = "private"
+
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    ep = state.get("episode", 1)
+    comments_used = state.get("comments_used", 0)
+    dual_enabled = os.environ.get("DUAL_UPLOAD", "true").lower() == "true"
+    batch = state.get("dual_batch") if (dual_enabled and isinstance(state.get("dual_batch"), list) and state.get("dual_batch")) else [
+        {
+            "slot": 1,
+            "series": state.get("series", "arena"),
+            "champion": state.get("champion", "Champion"),
+            "power": state.get("power", "arena"),
+            "video_path": str(default_video),
+        }
+    ]
+
+    youtube = get_youtube_client()
+    history_path = Path("history.json")
+    try:
+        history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
+        if not isinstance(history, list):
+            history = []
+    except Exception:
+        history = []
+
+    first_vid = ""
+    first_item = batch[0]
+    for item in batch:
+        vpath = Path(item.get("video_path", str(default_video)))
+        if not vpath.exists():
+            print(f"[warn] missing {vpath}, skipping slot")
+            continue
+        series = str(item.get("series", "arena"))
+        champ = str(item.get("champion", "Champion"))
+        power = str(item.get("power", "arena"))
+        vid = _upload_slot(youtube, vpath, ep, series, champ, power, comments_used, privacy_status)
+        if not first_vid:
+            first_vid = vid
+        history.append({"episode": ep, "series": series, "video_id": vid, "champion": champ, "privacy": privacy_status})
+
+    if not first_vid:
+        sys.exit(1)
 
     if os.environ.get("ENABLE_COMMENT_BOT", "true").lower() == "true":
         try:
-            post_cta_and_replies(youtube, video_id, channel_id, series, ep, champ, power)
+            post_cta_and_replies(
+                youtube, first_vid, channel_id,
+                str(first_item.get("series", "arena")), ep,
+                str(first_item.get("champion", "Champion")),
+                str(first_item.get("power", "arena")),
+            )
         except Exception as exc:
             print(f"[warn] comment bot non-fatal error: {exc}")
 
-    history_path = Path("history.json")
-    history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
-    if not isinstance(history, list):
-        history = []
-    history.append({"episode": ep, "series": series, "video_id": video_id, "champion": champ, "privacy": privacy_status})
-    history_path.write_text(json.dumps(history[-100:], indent=2) + "\n", encoding="utf-8")
+    history_path.write_text(json.dumps(history[-150:], indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
