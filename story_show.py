@@ -90,26 +90,21 @@ def synth_line(text: str, out_wav: Path, idx: int) -> bool:
     return False
 
 def fetch_fallback_panel(prompt: str, out_img: Path, seed: int) -> bool:
-hf_token = os.environ.get("HF_TOKEN", "").strip() or os.environ.get("HUGGINGFACE_API_KEY", "").strip()
-if not hf_token:
+    hf_token = os.environ.get("HF_TOKEN", "").strip() or os.environ.get("HUGGINGFACE_API_KEY", "").strip()
+    if not hf_token:
+        return False
+    url = "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0"
+    body = json.dumps({"inputs": f"{prompt}, vertical 9:16, no text", "options": {"wait_for_model": True}}).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Authorization": f"Bearer {hf_token}", "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=35) as r:
+            data = r.read()
+        if len(data) > 2048 and (data[:2] == b"\xff\xd8" or data[:8] == b"\x89PNG\r\n\x1a\n"):
+            out_img.write_bytes(data)
+            return True
+    except Exception as e:
+        print(f"[warn] hf fallback panel failed: {e}")
     return False
-url = "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0"
-payload = json.dumps({"inputs": f"{prompt}, vertical 9:16, no text", "options": {"wait_for_model": True}}).encode("utf-8")
-req = urllib.request.Request(
-    url,
-    data=payload,
-    headers={"Authorization": f"Bearer {hf_token}", "Content-Type": "application/json"},
-    method="POST",
-)
-try:
-    with urllib.request.urlopen(req, timeout=35) as r:
-        data = r.read()
-    if len(data) > 2048 and (data[:2] == b"\xff\xd8" or data[:8] == b"\x89PNG\r\n\x1a\n"):
-        out_img.write_bytes(data)
-        return True
-except Exception as e:
-    print(f"[warn] hf fallback panel failed: {e}")
-return False
 
 def _esc(s: str) -> str:
     return s.replace("\\","\\\\").replace(":","\\:").replace("'","\\'")
