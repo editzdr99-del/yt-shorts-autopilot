@@ -1,3 +1,5 @@
+import time
+import sys
 from pathlib import Path
 import asyncio
 import json
@@ -71,15 +73,20 @@ def get_duration(file_path):
 
 
 def fetch_images(scenes):
-    from pathlib import Path
-    import os, time
     from urllib.parse import quote
-    from PIL import Image, ImageDraw
+    try:
+        from PIL import Image, ImageDraw
+    except Exception:
+        Image = None
+        ImageDraw = None
 
     out_dir = Path("build/frames")
     out_dir.mkdir(parents=True, exist_ok=True)
     api_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
     print(f"[debug] POLLINATIONS_API_KEY set: {bool(api_key)} (len={len(api_key)})")
+
+    if not isinstance(scenes, list) or not scenes:
+        scenes = ["3D Roblox blocky character neon obstacle course"]
 
     paths = []
     palettes = [
@@ -89,13 +96,25 @@ def fetch_images(scenes):
     ]
 
     for idx, scene in enumerate(scenes):
-        prompt = scene.get("image_prompt") or scene.get("visual") or "3D Roblox neon scene"
+        if isinstance(scene, dict):
+            prompt = (
+                scene.get("image_prompt")
+                or scene.get("visual")
+                or scene.get("prompt")
+                or scene.get("narration")
+                or "3D Roblox neon scene"
+            )
+        elif isinstance(scene, str) and scene.strip():
+            prompt = scene.strip()
+        else:
+            prompt = "3D Roblox neon scene"
+
         seed = 42 + idx
         encoded = quote(f"3D Roblox avatar style, {prompt}, vertical")
         out_path = out_dir / f"scene_{idx:02d}.png"
         ok = False
 
-        if api_key:
+        if api_key and os.environ.get("SKIP_POLLINATIONS") != "1":
             attempts = [
                 (
                     f"https://gen.pollinations.ai/image/{encoded}?width=720&height=1280&nologo=true&seed={seed}",
@@ -109,9 +128,10 @@ def fetch_images(scenes):
             for url, headers in attempts:
                 try:
                     r = requests.get(url, headers=headers, timeout=45)
-                    is_img = r.content[:8] == b"\x89PNG\r\n\x1a\n" or r.content[:3] == b"\xff\xd8\xff"
-                    if r.status_code == 200 and is_img:
-                        out_path.write_bytes(r.content)
+                    content = r.content or b""
+                    is_img = content[:8] == b"\x89PNG\r\n\x1a\n" or content[:3] == b"\xff\xd8\xff"
+                    if r.status_code == 200 and is_img and len(content) > 1024:
+                        out_path.write_bytes(content)
                         ok = True
                         break
                     print(f"[warn] Pollinations scene {idx}: HTTP {r.status_code}")
@@ -119,26 +139,34 @@ def fetch_images(scenes):
                     print(f"[warn] Pollinations scene {idx}: {exc}")
 
         if not ok:
-            bg, c1, c2 = palettes[idx % len(palettes)]
-            img = Image.new("RGB", (720, 1280), bg)
-            draw = ImageDraw.Draw(img)
-            for y in range(0, 1280, 40):
-                draw.line([(0, y), (720, y)], fill=(35, 30, 65), width=1)
-            for x in range(0, 720, 80):
-                draw.line([(x, 0), (x, 1280)], fill=(35, 30, 65), width=1)
-            draw.rectangle([120, 260, 600, 960], outline=c1, width=6)
-            draw.rectangle([250, 430, 470, 650], fill=c2, outline=c1, width=4)
-            draw.rectangle([270, 660, 450, 910], fill=c1, outline=(255, 255, 255), width=3)
-            draw.text((255, 160), f"SCENE {idx + 1}", fill=c1)
-            img.save(out_path)
-            print(f"[fallback] Local 720x1280 frame saved for scene {idx}")
+            if Image is not None and ImageDraw is not None:
+                bg, c1, c2 = palettes[idx % len(palettes)]
+                img = Image.new("RGB", (720, 1280), bg)
+                draw = ImageDraw.Draw(img)
+                for y in range(0, 1280, 40):
+                    draw.line([(0, y), (720, y)], fill=(35, 30, 65), width=1)
+                for x in range(0, 720, 80):
+                    draw.line([(x, 0), (x, 1280)], fill=(35, 30, 65), width=1)
+                draw.rectangle([120, 260, 600, 960], outline=c1, width=6)
+                draw.rectangle([250, 430, 470, 650], fill=c2, outline=c1, width=4)
+                draw.rectangle([270, 660, 450, 910], fill=c1, outline=(255, 255, 255), width=3)
+                draw.text((255, 160), f"SCENE {idx + 1}", fill=c1)
+                img.save(out_path)
+            else:
+                # Minimal valid 1x1 PNG fallback if Pillow is absent
+                out_path.write_bytes(
+                    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
+                    b"\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00"
+                    b"\x00\x00\x0cIDATx\x9cc\xf8\xcf\xc0\x00\x00\x03\x01"
+                    b"\x01\x00\x18\xdd\x8d\xb0\x00\x00\x00\x00IEND\xaeB`\x82"
+                )
+            print(f"[fallback] Frame saved for scene {idx}")
 
         paths.append(str(out_path))
-        time.sleep(1)
+        if os.environ.get("FAST_TEST") != "1":
+            time.sleep(1)
 
     return paths
-
-
 def build_video(image_paths, audio_path, out_path="build/final.mp4"):
     total_dur = get_duration(audio_path)
     per_scene = total_dur / len(image_paths)
