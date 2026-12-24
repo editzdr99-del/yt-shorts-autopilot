@@ -1,3 +1,4 @@
+import urllib.error
 import json, os, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -57,6 +58,10 @@ def fetch_panel(prompt: str, out_img: Path, seed: int) -> bool:
                     cached.write_bytes(data)
                     return True
                 print(f"[warn] pollinations non-image response ({ctype}, {len(data)}B) on {url.split('?')[0]}")
+            except urllib.error.HTTPError as e:
+                print(f"[warn] pollinations HTTP {e.code} ({url.split('?')[0]})")
+                if e.code == 402:
+                    break
             except Exception as e:
                 print(f"[warn] pollinations attempt {attempt+1} failed ({url.split('?')[0]}): {e}")
 
