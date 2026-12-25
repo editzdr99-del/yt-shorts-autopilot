@@ -1,8 +1,8 @@
 {
-  "episode": 7,
+  "episode": 8,
   "series": "arena",
   "champion": "SHARCCyt",
-  "power": "fire",
+  "power": "tiny",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -15,26 +15,26 @@
     "Ep #3: DREditz-i8v #5",
     "World #4: Zero friction ice"
   ],
-  "streak": 1,
+  "streak": 2,
   "dual_batch": [
     {
       "slot": 1,
       "series": "arena",
       "champion": "SHARCCyt",
-      "power": "fire",
+      "power": "tiny",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "Pip Block Obby #7",
-      "power": "sword",
+      "champion": "SHARCCyt",
+      "power": "fire",
       "video_path": "out/video_2.mp4"
     }
   ],
   "adaptive_weights": {
-    "arena": 0.4245,
-    "story": 0.4174,
-    "in_this_world": 0.1581
+    "arena": 0.4356,
+    "story": 0.3951,
+    "in_this_world": 0.1693
   }
 }

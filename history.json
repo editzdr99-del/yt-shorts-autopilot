@@ -33,5 +33,23 @@
     "video_id": "1cmE4Hj_1oI",
     "champion": "Pip Block Obby #7",
     "privacy": "private"
+  },
+  {
+    "episode": 8,
+    "series": "arena",
+    "video_id": "enm2FXEvXcQ",
+    "champion": "SHARCCyt",
+    "power": "tiny",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 8,
+    "series": "story",
+    "video_id": "zoY-b60CPww",
+    "champion": "SHARCCyt",
+    "power": "fire",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
   }
 ]
