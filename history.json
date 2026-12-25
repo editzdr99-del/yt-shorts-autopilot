@@ -69,5 +69,23 @@
     "power": "tiny",
     "slot_utc": "30 12 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 10,
+    "series": "arena",
+    "video_id": "6WIayg2KnTM",
+    "champion": "arlynzamora4424",
+    "power": "fire",
+    "slot_utc": "30 14 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 10,
+    "series": "story",
+    "video_id": "gYH9W6KXkJ8",
+    "champion": "SHARCCyt",
+    "power": "ice",
+    "slot_utc": "30 14 * * *",
+    "privacy": "public"
   }
 ]

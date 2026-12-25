@@ -1,8 +1,8 @@
 {
-  "episode": 9,
+  "episode": 10,
   "series": "arena",
-  "champion": "SHARCCyt",
-  "power": "ice",
+  "champion": "arlynzamora4424",
+  "power": "fire",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -15,26 +15,26 @@
     "Ep #3: DREditz-i8v #5",
     "World #4: Zero friction ice"
   ],
-  "streak": 3,
+  "streak": 1,
   "dual_batch": [
     {
       "slot": 1,
       "series": "arena",
-      "champion": "SHARCCyt",
-      "power": "ice",
+      "champion": "arlynzamora4424",
+      "power": "fire",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
       "champion": "SHARCCyt",
-      "power": "tiny",
+      "power": "ice",
       "video_path": "out/video_2.mp4"
     }
   ],
   "adaptive_weights": {
-    "arena": 0.4414,
-    "story": 0.3834,
-    "in_this_world": 0.1752
+    "arena": 0.4478,
+    "story": 0.3743,
+    "in_this_world": 0.1778
   }
 }
