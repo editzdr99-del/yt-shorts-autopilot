@@ -105,5 +105,23 @@
     "power": "fire",
     "slot_utc": "30 6 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 12,
+    "series": "arena",
+    "video_id": "kut5sC21iX0",
+    "champion": "DREditz-i8v II",
+    "power": "sword",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 12,
+    "series": "story",
+    "video_id": "iMvxmC6Nutg",
+    "champion": "DREditz-i8v",
+    "power": "sword",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
   }
 ]

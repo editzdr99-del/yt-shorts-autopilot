@@ -1,25 +1,25 @@
 {
   "weights": {
-    "arena": 0.4529,
-    "story": 0.3678,
-    "in_this_world": 0.1794
+    "arena": 0.4565,
+    "story": 0.3631,
+    "in_this_world": 0.1805
   },
   "recent_counts": {
-    "arena": 7,
-    "story": 4,
+    "arena": 8,
+    "story": 5,
     "in_this_world": 1
   },
-  "samples_evaluated": 12,
+  "samples_evaluated": 14,
   "last_streak_series": "story",
-  "updated_at": "2026-12-26T13:33:21.069097+00:00",
+  "updated_at": "2026-12-26T17:46:52.629617+00:00",
   "updated_by": "adaptive_mind_v3",
-  "runs": 7,
+  "runs": 8,
   "last_batch": [
     "arena",
     "story"
   ],
   "champion_streak": {
-    "champion": "DREditz-i8v",
+    "champion": "DREditz-i8v II",
     "streak": 1
   }
 }
