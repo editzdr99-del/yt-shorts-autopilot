@@ -1,8 +1,8 @@
 {
-  "episode": 10,
+  "episode": 11,
   "series": "arena",
-  "champion": "arlynzamora4424",
-  "power": "fire",
+  "champion": "DREditz-i8v",
+  "power": "sword",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -20,21 +20,21 @@
     {
       "slot": 1,
       "series": "arena",
-      "champion": "arlynzamora4424",
-      "power": "fire",
+      "champion": "DREditz-i8v",
+      "power": "sword",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "SHARCCyt",
-      "power": "ice",
+      "champion": "arlynzamora4424",
+      "power": "fire",
       "video_path": "out/video_2.mp4"
     }
   ],
   "adaptive_weights": {
-    "arena": 0.4478,
-    "story": 0.3743,
-    "in_this_world": 0.1778
+    "arena": 0.4529,
+    "story": 0.3678,
+    "in_this_world": 0.1794
   }
 }

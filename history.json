@@ -87,5 +87,23 @@
     "power": "ice",
     "slot_utc": "30 14 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 11,
+    "series": "arena",
+    "video_id": "DwB3HYKIOrs",
+    "champion": "DREditz-i8v",
+    "power": "sword",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 11,
+    "series": "story",
+    "video_id": "qPdvwzo2cq4",
+    "champion": "arlynzamora4424",
+    "power": "fire",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
   }
 ]
