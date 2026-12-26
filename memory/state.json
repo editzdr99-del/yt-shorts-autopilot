@@ -1,8 +1,8 @@
 {
-  "episode": 12,
+  "episode": 13,
   "series": "arena",
-  "champion": "DREditz-i8v II",
-  "power": "sword",
+  "champion": "DREditz-i8v #6",
+  "power": "ghost",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -20,21 +20,21 @@
     {
       "slot": 1,
       "series": "arena",
-      "champion": "DREditz-i8v II",
-      "power": "sword",
+      "champion": "DREditz-i8v #6",
+      "power": "ghost",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "DREditz-i8v",
+      "champion": "DREditz-i8v II",
       "power": "sword",
       "video_path": "out/video_2.mp4"
     }
   ],
   "adaptive_weights": {
-    "arena": 0.4565,
-    "story": 0.3631,
-    "in_this_world": 0.1805
+    "arena": 0.4592,
+    "story": 0.3595,
+    "in_this_world": 0.1813
   }
 }
