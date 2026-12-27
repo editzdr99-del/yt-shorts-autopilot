@@ -159,5 +159,23 @@
     "power": "ghost",
     "slot_utc": "30 6 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 15,
+    "series": "arena",
+    "video_id": "b6RRa2BMjc4",
+    "champion": "SHARCCyt",
+    "power": "fire",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 15,
+    "series": "story",
+    "video_id": "YrEfItwuocU",
+    "champion": "DREditz-i8v",
+    "power": "ghost",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
   }
 ]
