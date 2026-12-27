@@ -1,8 +1,8 @@
 {
-  "episode": 15,
+  "episode": 16,
   "series": "arena",
-  "champion": "SHARCCyt",
-  "power": "fire",
+  "champion": "DREditz-i8v #5",
+  "power": "ghost",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -20,21 +20,21 @@
     {
       "slot": 1,
       "series": "arena",
-      "champion": "SHARCCyt",
-      "power": "fire",
+      "champion": "DREditz-i8v #5",
+      "power": "ghost",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "DREditz-i8v",
-      "power": "ghost",
+      "champion": "SHARCCyt",
+      "power": "fire",
       "video_path": "out/video_2.mp4"
     }
   ],
   "adaptive_weights": {
-    "arena": 0.463,
-    "story": 0.3546,
-    "in_this_world": 0.1824
+    "arena": 0.4754,
+    "story": 0.3429,
+    "in_this_world": 0.1816
   }
 }

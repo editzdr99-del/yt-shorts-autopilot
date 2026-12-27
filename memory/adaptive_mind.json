@@ -1,25 +1,25 @@
 {
   "weights": {
-    "arena": 0.463,
-    "story": 0.3546,
-    "in_this_world": 0.1824
+    "arena": 0.4754,
+    "story": 0.3429,
+    "in_this_world": 0.1816
   },
   "recent_counts": {
-    "arena": 11,
-    "story": 8,
+    "arena": 10,
+    "story": 9,
     "in_this_world": 1
   },
   "samples_evaluated": 20,
   "last_streak_series": "story",
-  "updated_at": "2026-12-27T18:10:03.510239+00:00",
+  "updated_at": "2026-12-27T18:59:40.563663+00:00",
   "updated_by": "adaptive_mind_v3",
-  "runs": 11,
+  "runs": 12,
   "last_batch": [
     "arena",
     "story"
   ],
   "champion_streak": {
-    "champion": "SHARCCyt",
+    "champion": "DREditz-i8v 5",
     "streak": 1
   }
 }
