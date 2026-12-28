@@ -195,5 +195,23 @@
     "power": "fire",
     "slot_utc": "30 14 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 17,
+    "series": "arena",
+    "video_id": "Qjk1ieerfR0",
+    "champion": "DREditz-i8v 5 II",
+    "power": "ghost",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 17,
+    "series": "story",
+    "video_id": "bu3AgaWc5tM",
+    "champion": "DREditz-i8v #5",
+    "power": "ghost",
+    "slot_utc": "30 6 * * *",
+    "privacy": "public"
   }
 ]
