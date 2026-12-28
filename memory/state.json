@@ -1,8 +1,8 @@
 {
-  "episode": 18,
+  "episode": 19,
   "series": "arena",
-  "champion": "DREditz-i8v",
-  "power": "giant",
+  "champion": "DREditz-i8v #5",
+  "power": "tiny",
   "comments_used": 12,
   "music_track": "synth-royalty-free-v1",
   "recent_tracks": [
@@ -20,15 +20,15 @@
     {
       "slot": 1,
       "series": "arena",
-      "champion": "DREditz-i8v",
-      "power": "giant",
+      "champion": "DREditz-i8v #5",
+      "power": "tiny",
       "video_path": "out/video_1.mp4"
     },
     {
       "slot": 2,
       "series": "story",
-      "champion": "DREditz-i8v 5 II",
-      "power": "ghost",
+      "champion": "DREditz-i8v",
+      "power": "giant",
       "video_path": "out/video_2.mp4"
     }
   ],
