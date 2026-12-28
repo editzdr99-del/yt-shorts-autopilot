@@ -11,15 +11,15 @@
   },
   "samples_evaluated": 20,
   "last_streak_series": "story",
-  "updated_at": "2026-12-28T17:03:58.187590+00:00",
+  "updated_at": "2026-12-28T22:48:57.344605+00:00",
   "updated_by": "adaptive_mind_v3",
-  "runs": 13,
+  "runs": 14,
   "last_batch": [
     "arena",
     "story"
   ],
   "champion_streak": {
-    "champion": "DREditz-i8v 5 II",
+    "champion": "DREditz-i8v",
     "streak": 1
   }
 }

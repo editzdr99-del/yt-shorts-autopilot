@@ -213,5 +213,23 @@
     "power": "ghost",
     "slot_utc": "30 6 * * *",
     "privacy": "public"
+  },
+  {
+    "episode": 18,
+    "series": "arena",
+    "video_id": "-mXwQrBeFLQ",
+    "champion": "DREditz-i8v",
+    "power": "giant",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
+  },
+  {
+    "episode": 18,
+    "series": "story",
+    "video_id": "PLq0kK_pcOg",
+    "champion": "DREditz-i8v 5 II",
+    "power": "ghost",
+    "slot_utc": "30 12 * * *",
+    "privacy": "public"
   }
 ]
