@@ -1,0 +1,8 @@
+hero=bo
+music=adaptive
+key=dorian
+bpm=134
+fish | Strange glow under the pier @bg=ocean @pos=left @dur=1.3
+shark | Something circles twice @bg=ocean @mood=spooky @bpm=152 @zoom=1.3
+bars | Bass bends the water @bg=neon @mood=hype @dur=1.2
+twist | The whale was DJing @mood=funny @zoom=1.35

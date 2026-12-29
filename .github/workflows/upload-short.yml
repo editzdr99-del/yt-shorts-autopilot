@@ -1,0 +1,45 @@
+name: Trend Short Generate & Upload (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      niche:
+        description: "Trend topic/niche"
+        required: false
+        default: "ocean mystery"
+      privacy:
+        description: "private | unlisted | public"
+        required: false
+        default: "unlisted"
+      generate_new:
+        description: "true to generate new trend short, false to upload existing out/short.mp4"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+      - run: pip install google-api-python-client google-auth pillow numpy
+      - name: Generate & Upload
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.generate_new }}" = "true" ]; then
+            python3 scripts/trend_short_pipeline.py --niche "${{ inputs.niche }}" --privacy "${{ inputs.privacy }}" --upload
+          else
+            python3 scripts/upload_short.py out/short.mp4 out/short.json "${{ inputs.privacy }}"
+          fi
