@@ -1,1 +1,13 @@
-{"title":"Strange glow under the pier #shorts","description":"Strange glow under the pier. #shorts #animation","tags":["shorts","animation","story"],"privacyStatus":"unlisted"}
+{
+  "slug": "tech_twists",
+  "title": "Everyone thought AI was here to take our jobs.",
+  "description": "Everyone thought AI was here to take our jobs.",
+  "scenes": 4,
+  "duration": 18.8,
+  "has_voice": false,
+  "tags": ["#shorts", "#animation", "AI", "plot twist"],
+  "output": {
+    "mp4": "out/short.mp4",
+    "json": "out/short.json"
+  }
+}

@@ -1,0 +1,13 @@
+hero=max
+bg=neon
+mood=hype
+music=synthwave
+bpm=120
+speed=normal
+size=720x1280
+fps=30
+
+burst | Everyone thought AI was here to take our jobs.
+twist | Turns out, it's just really bad at writing emails.
+shock | The real surprise? We're actually working harder than ever to fix its mistakes.
+happy | Maybe the tech wasn't the plot twist, we were.
