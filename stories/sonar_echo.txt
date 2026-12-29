@@ -1,0 +1,14 @@
+hero=max
+bg=ocean
+mood=spooky
+music=synthwave
+key=dorian
+bpm=148
+speed=fast
+size=720x1280
+fps=30
+
+fish | Rig dropped past 3km @bg=ocean @dur=2.6 @zoom=1.1
+shark | Second echo answered @bg=ocean @mood=spooky @dur=2.8 @zoom=1.3
+bars | Lights locked to pulse @bg=neon @mood=hype @dur=2.5 @zoom=1.25
+twist | It copied our captain @mood=spooky @dur=2.7 @zoom=1.35

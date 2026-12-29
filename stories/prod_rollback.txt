@@ -1,0 +1,14 @@
+hero=bo
+bg=neon
+mood=hype
+music=adaptive
+key=phrygian
+bpm=158
+speed=fast
+size=720x1280
+fps=30
+
+fish | Pushed at 2:00 AM @bg=neon @dur=2.5 @zoom=1.15
+shark | Ping hit 9000ms @bg=neon @mood=spooky @dur=2.7 @zoom=1.3
+bars | Reverted one line @bg=ocean @mood=hype @dur=2.5 @zoom=1.25
+twist | AI wrote the bug @mood=funny @dur=2.8 @zoom=1.35

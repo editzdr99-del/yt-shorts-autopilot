@@ -1,0 +1,14 @@
+hero=bo
+bg=neon
+mood=hype
+music=adaptive
+key=mixolydian
+bpm=166
+speed=fast
+size=720x1280
+fps=30
+
+fish | Last round, zero heals @bg=neon @dur=2.5 @zoom=1.2
+shark | Five ult beams inbound @bg=neon @mood=hype @dur=2.7 @zoom=1.32
+bars | Flicked the doorway @bg=ocean @mood=hype @dur=2.4 @zoom=1.25
+twist | Lag saved the clutch @mood=funny @dur=2.6 @zoom=1.35

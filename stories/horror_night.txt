@@ -1,0 +1,14 @@
+hero=max
+bg=night
+mood=spooky
+music=adaptive
+key=minor
+bpm=140
+speed=fast
+size=720x1280
+fps=30
+
+ghost | Something walks behind you @dur=2.5 @zoom=1.35
+shock | The door slowly creaks open @dur=2.4 @zoom=1.3
+twist | It was just a reflection @dur=2.6 @zoom=1.35
+happy | Nothing was there at all @dur=2.5 @zoom=1.2

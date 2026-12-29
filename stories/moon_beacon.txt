@@ -1,0 +1,14 @@
+hero=max
+bg=ocean
+mood=spooky
+music=adaptive
+key=aeolian
+bpm=142
+speed=fast
+size=720x1280
+fps=30
+
+fish | Dish caught a loop @bg=ocean @dur=2.7 @zoom=1.15
+shark | Intervals kept shrinking @bg=neon @mood=spooky @dur=2.9 @zoom=1.3
+bars | Decoded the header @bg=ocean @mood=hype @dur=2.5 @zoom=1.25
+twist | Ping came from orbit @mood=spooky @dur=2.8 @zoom=1.35

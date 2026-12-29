@@ -1,0 +1,8 @@
+hero=bo
+music=adaptive
+key=dorian
+bpm=138
+fish | Nobody expected viral animation shorts @bg=ocean @dur=1.2
+shark | Signal spikes at 2 AM @bg=ocean @mood=spooky @bpm=152 @zoom=1.3
+bars | Drop hits underwater @bg=neon @mood=hype @dur=1.1
+twist | Plot twist: it was live @mood=funny @zoom=1.35

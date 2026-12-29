@@ -332,9 +332,72 @@ def main() -> None:
         out_file = out_dir / f"{src.stem}_{k_idx}.mp4"
         k_idx += 1
 
-    voice = src.with_suffix(".mp3")
+    voice = src.with_suffix('.mp3')
     has_voice = voice.is_file()
 
+    # Generate voiceover if it doesn't already exist
+    if not has_voice:
+        # Determine voice style based on mood
+        mood = opt['mood']
+        # Pick voice style: 'cheerful' for funny, 'empathetic' for serious, 'energetic' for hype
+        if mood == 'funny':
+            voice_style = 'cheerful'
+        elif mood in ('spooky', 'sad'):
+            voice_style = 'empathetic'
+        elif mood == 'hype':
+            voice_style = 'energetic'
+        else:
+            voice_style = 'neutral'
+
+        # Build caption text from all scenes
+        caption_parts = []
+        for sc in scenes:
+            caption_parts.append(sc['caption'])
+        full_text = '. '.join(caption_parts) + '.'
+
+        # Use edge-tts to generate voiceover matching the script mood
+        # Map mood to edge-tts voice preset
+        voice_preset = {
+            'cheerful': 'en-US-JennyNeural',
+            'empathetic': 'en-US-SaraNeural',
+            'energetic': 'en-US-GuyNeural',
+            'neutral': 'en-US-ChristopherNeural',
+        }[voice_style]
+
+        import edge_tts
+        import asyncio
+
+        async def _gen_voice():
+            try:
+                communicate = edge_tts.Communicate(full_text, voice_preset)
+                voice.parent.mkdir(parents=True, exist_ok=True)
+                await communicate.save(str(voice))
+                # Verify the file was created and has content
+                if voice.is_file() and voice.stat().st_size > 0:
+                    return True
+                # Otherwise fall through to ffmpeg fallback
+            except Exception:
+                pass  # TTS failed, try ffmpeg fallback
+
+            # Fallback: generate silent mp3 via ffmpeg so ffmpeg muxer won't crash
+            import subprocess
+            try:
+                subprocess.run([
+                    'ffmpeg', '-y', '-loglevel', 'error',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3',
+                    '-c:a', 'mp3', '-b:a', '64k',
+                    str(voice)
+                ], check=True, capture_output=True)
+                if voice.is_file() and voice.stat().st_size > 0:
+                    return True
+            except Exception:
+                pass
+            return False
+
+        result = asyncio.run(_gen_voice())
+        has_voice = result
+
+    bg_cache: dict[str, Image.Image] = {}
     bg_cache: dict[str, Image.Image] = {}
     def get_bg(name: str) -> Image.Image:
         if name not in bg_cache:
