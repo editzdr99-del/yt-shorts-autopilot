@@ -1,34 +1,59 @@
-name: Peak Shorts Autopilot (Free LLM + OpenCode)
+name: Peak Shorts Autopilot
+
 on:
   workflow_dispatch:
     inputs:
-      niche: { description: "Trend topic/niche", required: false, default: "ocean mystery" }
-      privacy: { description: "private | unlisted | public", required: false, default: "unlisted" }
+      privacy:
+        description: "auto | private | unlisted | public"
+        required: false
+        default: "auto"
+      dry_run:
+        description: "true to preview next queued file without uploading"
+        required: false
+        default: "false"
   schedule:
     - cron: "30 6 * * *"
     - cron: "30 12 * * *"
     - cron: "30 14 * * *"
+
 permissions:
   contents: write
+
 concurrency:
   group: peak-shorts-autopilot
   cancel-in-progress: false
+
 jobs:
-  generate-and-upload:
+  drain-queue:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
-      - run: pip install google-api-python-client google-auth pillow numpy
-      - env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        with:
+          python-version: "3.12"
+      - run: pip install google-api-python-client google-auth
+      - name: Upload next queued Short
+        env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
-          PRIVACY="${{ github.event_name == 'schedule' && 'public' || (inputs.privacy || 'unlisted') }}"
-          python3 scripts/trend_short_pipeline.py --niche "${{ inputs.niche || 'ocean mystery' }}" --privacy "$PRIVACY" --upload
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 scripts/upload_queue_next.py --privacy auto
+          else
+            EXTRA=""
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              EXTRA="--dry-run"
+            fi
+            python3 scripts/upload_queue_next.py --privacy "${{ inputs.privacy || 'auto' }}" $EXTRA
+          fi
+      - name: Persist state.json
+        run: |
+          if [ -f state.json ] && ! git diff --quiet -- state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin main
+            git add -f state.json
+            git commit -m "Mark queued short uploaded [skip ci]"
+            git push
+          fi
