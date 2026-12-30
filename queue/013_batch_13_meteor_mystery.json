@@ -1,14 +1,13 @@
 {
-  "title": "Meteor shower shows unusual trajectory | #shorts",
-  "description": "Description: Meteor shower shows unusual trajectory |.\n#shorts #animation",
+  "title": "13 Meteor Mystery",
+  "description": "Meteor shower shows unusual trajectory |@bg=ocean @dur=4.0 @mood=spooky @zoom=1.15. Meteors burn with blue-white color |@bg=night @dur=4.5 @mood=hype @zoom=1.25. Color matches no known element |@bg=forest @dur=4.2 @mood=happy @zoom=1.12. Element creates light for 3 seconds |@dur=4.8.",
   "tags": [
-    "#shorts",
-    "#animation",
-    "tech",
-    "AI",
-    "horror"
+    "shorts",
+    "spooky",
+    "ocean",
+    "crab"
   ],
-  "duration": 17.5,
-  "scenes": 4,
-  "privacyStatus": "public"
+  "categoryId": "24",
+  "privacyStatus": "public",
+  "selfDeclaredMadeForKids": false
 }
