@@ -1,14 +1,13 @@
 {
-  "title": "Drone footage shows impossible geometry | #shorts",
-  "description": "Description: Drone footage shows impossible geometry |.\n#shorts #animation",
+  "title": "10 Drone Reality",
+  "description": "Drone footage shows impossible geometry |@bg=neon @dur=4.2 @mood=hype @zoom=1.15. Building floats 200 feet above ground |@bg=space @dur=4.8 @mood=hype @zoom=1.3. No supports visible anywhere |@bg=night @dur=4.5 @mood=spooky @zoom=1.2. Physics says it's impossible |@dur=5.0.",
   "tags": [
-    "#shorts",
-    "#animation",
-    "tech",
-    "AI",
-    "horror"
+    "shorts",
+    "hype",
+    "neon",
+    "whale"
   ],
-  "duration": 18.5,
-  "scenes": 4,
-  "privacyStatus": "public"
+  "categoryId": "24",
+  "privacyStatus": "public",
+  "selfDeclaredMadeForKids": false
 }
