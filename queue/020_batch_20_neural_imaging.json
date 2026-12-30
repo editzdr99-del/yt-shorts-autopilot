@@ -1,14 +1,13 @@
 {
-  "title": "Brain imaging reveals hidden memories | #shorts",
-  "description": "Description: Brain imaging reveals hidden memories |.\n#shorts #animation",
+  "title": "20 Neural Imaging",
+  "description": "Brain imaging reveals hidden memories |@bg=space @dur=4.2 @mood=hype @zoom=1.15. Memories not owned by the person |@bg=neon @dur=4.8 @mood=hype @zoom=1.3. Memories belong to someone else |@bg=night @dur=4.5 @mood=spooky @zoom=1.2. Subject doesn't remember events |@dur=5.0.",
   "tags": [
-    "#shorts",
-    "#animation",
-    "tech",
-    "AI",
-    "horror"
+    "shorts",
+    "hype",
+    "space",
+    "fish"
   ],
-  "duration": 18.5,
-  "scenes": 4,
-  "privacyStatus": "public"
+  "categoryId": "24",
+  "privacyStatus": "public",
+  "selfDeclaredMadeForKids": false
 }
