@@ -1,0 +1,12 @@
+hero=owl
+bg=town
+mood=spooky
+music=adaptive
+key=minor
+bpm=135
+speed=normal
+
+fish | Dark web seller claims reverse engineered ghosts @bg=town @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Item arrived - contains moving shadows @bg=night @dur=4.5 @mood=spooky @zoom=1.25
+bird | Buyers report sleeping through 30 days @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Seller vanished mid-transaction @dur=4.8

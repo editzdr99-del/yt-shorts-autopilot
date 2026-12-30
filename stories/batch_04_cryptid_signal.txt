@@ -1,0 +1,12 @@
+hero=whale
+bg=ocean
+mood=spooky
+music=adaptive
+key=minor
+bpm=132
+speed=fast
+
+fish | Signal intercepted from deep ocean trench @bg=ocean @dur=4.0 @mood=spooky @zoom=1.15
+shark | Audio contains rhythmic pulsing patterns @bg=ocean @dur=4.5 @mood=hype @zoom=1.3
+bars | Marine biologists report unexplained tides @bg=forest @dur=4.2 @mood=spooky @zoom=1.25
+twist | Pattern matches deep sea creature calls @dur=4.8

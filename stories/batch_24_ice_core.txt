@@ -1,0 +1,12 @@
+hero=fish
+bg=forest
+mood=hype
+music=adaptive
+key=dorian
+bpm=144
+speed=fast
+
+fish | Ice core reveals future climate data @bg=forest @dur=4.2 @mood=hype @zoom=1.15
+shark | Data predicts exact temperature rise @bg=space @dur=4.8 @mood=hype @zoom=1.3
+wave | Model accuracy: 99.7% @bg=night @dur=4.5 @mood=spooky @zoom=1.2
+burst | Scientists warn it's impossible @dur=5.0

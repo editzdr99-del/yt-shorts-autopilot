@@ -1,0 +1,12 @@
+hero=whale
+bg=neon
+mood=spooky
+music=adaptive
+key=minor
+bpm=132
+speed=normal
+
+fish | Drone pilot reports seeing himself @bg=neon @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Drone footage shows pilot flying @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Pilot was on ground at the time @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Ground pilot sees drone footage @dur=4.8

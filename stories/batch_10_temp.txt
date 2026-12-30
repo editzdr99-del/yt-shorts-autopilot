@@ -1,0 +1,12 @@
+hero=<hero>
+bg=<bg>
+mood=<mood>
+music=adaptive
+key=<key>
+bpm=<bpm>
+speed=<speed>
+
+fish | <hook_description> @bg=<bg> @dur=4.2 @mood=<mood1> @zoom=1.15
+shark | <body_description> @bg=<bg2> @dur=4.8 @mood=<mood2> @zoom=1.35
+wave | <comment_trigger> @bg=<bg3> @dur=4.5 @mood=<mood3> @zoom=1.25
+twist | <loop_ending> @dur=5.0

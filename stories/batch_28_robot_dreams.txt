@@ -1,0 +1,12 @@
+hero=cat
+bg=town
+mood=spooky
+music=adaptive
+key=minor
+bpm=132
+speed=normal
+
+fish | Robot shows signs of dreaming @bg=town @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Dream logs contain impossible art @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Art matches famous paintings @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Robot dreams are being sold as NFTs @dur=4.8

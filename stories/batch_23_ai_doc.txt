@@ -1,0 +1,12 @@
+hero=cat
+bg=town
+mood=spooky
+music=adaptive
+key=minor
+bpm=130
+speed=normal
+
+fish | AI generates obituary for living person @bg=town @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Obituary published in newspaper @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Person still alive and well @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Obituary predicted exact accident @dur=4.8

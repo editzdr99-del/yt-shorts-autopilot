@@ -1,0 +1,12 @@
+hero=whale
+bg=ocean
+mood=spooky
+music=adaptive
+key=minor
+bpm=131
+speed=normal
+
+fish | Deep sea echo contains human voices @bg=ocean @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Voices speak in ancient languages @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Translation: warnings from the deep @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Warning: something is rising @dur=4.8

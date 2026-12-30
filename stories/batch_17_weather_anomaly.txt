@@ -1,0 +1,12 @@
+hero=bird
+bg=ocean
+mood=spooky
+music=adaptive
+key=minor
+bpm=133
+speed=normal
+
+fish | Weather station records impossible readings @bg=ocean @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Pressure drops while temperature rises @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Forecast shows snow in July @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Snow appeared exactly as forecast @dur=4.8

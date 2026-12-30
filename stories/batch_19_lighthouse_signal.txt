@@ -1,0 +1,12 @@
+hero=bird
+bg=night
+mood=spooky
+music=adaptive
+key=minor
+bpm=131
+speed=normal
+
+fish | Lighthouse beam shows Morse code pattern @bg=night @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Pattern spells out coordinates @bg=space @dur=4.5 @mood=hype @zoom=1.25
+bird | Coordinates lead to empty ocean @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Ship appears at coordinates at midnight @dur=5.0

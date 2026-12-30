@@ -1,0 +1,12 @@
+hero=crab
+bg=ocean
+mood=spooky
+music=adaptive
+key=minor
+bpm=132
+speed=normal
+
+fish | Meteor shower shows unusual trajectory @bg=ocean @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Meteors burn with blue-white color @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Color matches no known element @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Element creates light for 3 seconds @dur=4.8

@@ -1,0 +1,12 @@
+hero=owl
+bg=night
+mood=spooky
+music=adaptive
+key=minor
+bpm=131
+speed=normal
+
+fish | Quantum experiment detects ghost particles @bg=night @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Particles move opposite to quantum rules @bg=space @dur=4.5 @mood=hype @zoom=1.25
+bird | Subject moved between rooms @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Subject died 50 years ago @dur=4.8

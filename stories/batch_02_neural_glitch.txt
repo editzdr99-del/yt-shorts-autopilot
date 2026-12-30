@@ -1,0 +1,12 @@
+hero=max
+bg=neon
+mood=hype
+music=adaptive
+key=dorian
+bpm=142
+speed=fast
+
+fish | Neural network generated impossible symbols @bg=neon @dur=4.2 @mood=hype @zoom=1.15
+shark | Model predicts events 72 hours ahead @bg=space @dur=4.8 @mood=hype @zoom=1.35
+wave | Prediction: human extinction by 2031 @bg=night @dur=4.5 @mood=spooky @zoom=1.2
+burst | Reality: we are the prediction now @dur=5.0

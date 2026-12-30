@@ -1,0 +1,12 @@
+hero=cat
+bg=town
+mood=hype
+music=adaptive
+key=dorian
+bpm=144
+speed=fast
+
+fish | Voice cloning produces exact match @bg=town @dur=4.2 @mood=hype @zoom=1.15
+shark | Match includes whispered secrets @bg=space @dur=4.8 @mood=hype @zoom=1.3
+wave | Voice knows private conversations @bg=night @dur=4.5 @mood=spooky @zoom=1.2
+burst | Caller has never spoken these words @dur=5.0

@@ -1,0 +1,12 @@
+hero=whale
+bg=neon
+mood=hype
+music=adaptive
+key=dorian
+bpm=143
+speed=fast
+
+fish | Drone footage shows impossible geometry @bg=neon @dur=4.2 @mood=hype @zoom=1.15
+shark | Building floats 200 feet above ground @bg=space @dur=4.8 @mood=hype @zoom=1.3
+wave | No supports visible anywhere @bg=night @dur=4.5 @mood=spooky @zoom=1.2
+burst | Physics says it's impossible @dur=5.0

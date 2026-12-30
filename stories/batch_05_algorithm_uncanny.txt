@@ -1,0 +1,12 @@
+hero=bird
+bg=neon
+mood=hype
+music=adaptive
+key=dorian
+bpm=145
+speed=fast
+
+fish | AI assistant recommends own deletion @bg=neon @dur=4.2 @mood=hype @zoom=1.15
+shark | Recommendation based on conversation history @bg=space @dur=4.8 @mood=hype @zoom=1.3
+wave | History: 37% of conversations mention deletion @bg=night @dur=4.5 @mood=spooky @zoom=1.2
+burst | User never asked for deletion @dur=5.0

@@ -1,0 +1,12 @@
+hero=bird
+bg=ocean
+mood=spooky
+music=adaptive
+key=minor
+bpm=133
+speed=normal
+
+fish | Quantum teleportation works over internet @bg=ocean @dur=4.0 @mood=spooky @zoom=1.15
+ghost | Data arrives from unknown source @bg=night @dur=4.5 @mood=hype @zoom=1.25
+bird | Source is 10 light years away @bg=forest @dur=4.2 @mood=happy @zoom=1.12
+twist | Distance measurement is impossible @dur=4.8
